@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+
+if [[ $# -eq 1 ]]; then
+    selected=$1
+else
+    # Adjust these folders to match where you keep your projects
+    selected=$(find ~/Projects ~/Documents ~/Work ~/Personal ~/.config -mindepth 1 -maxdepth 2 -type d 2>/dev/null | fzf)
+fi
+
+[[ -z $selected ]] && exit 0
+
+selected_name=$(basename "$selected" | tr . _)
+
+# If the session doesn't exist yet, create it detached
+if ! tmux has-session -t="$selected_name" 2>/dev/null; then
+    tmux new-session -ds "$selected_name" -c "$selected"
+fi
+
+# Attach if outside tmux, switch if already inside tmux
+if [[ -z $TMUX ]]; then
+    tmux attach-session -t "$selected_name"
+    # Reset scroll region and clear leftover artifacts on exit
+    printf '\e[r\e[?1049l\e[2J\e[H'
+else
+    tmux switch-client -t "$selected_name"
+fi
