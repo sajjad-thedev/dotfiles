@@ -82,8 +82,10 @@ fi
 # ------------------------------------------------------------------------------
 
 # Make zsh-completions visible to compinit before fzf-tab is loaded.
-typeset completion_dir
-completion_dir=$(antidote path zsh-users/zsh-completions) || return 1
+typeset completion_dir="${XDG_CACHE_HOME:-$HOME/.cache}/antidote/github.com/zsh-users/zsh-completions"
+if [[ ! -d "$completion_dir/src" ]]; then
+  completion_dir=$(antidote path zsh-users/zsh-completions) || return 1
+fi
 if [[ ! -d "$completion_dir/src" ]]; then
   print -u2 "zsh-completions source directory not found: $completion_dir/src"
   return 1
@@ -100,14 +102,23 @@ if [[ -f "$HOME/.zcompdump" ]] &&
   compinit -C -d "$HOME/.zcompdump" || return 1
 else
   compinit -d "$HOME/.zcompdump" || return 1
+  command touch -- "$HOME/.zcompdump"
 fi
 
 # ------------------------------------------------------------------------------
-# Load Plugins
+# Load Plugins & Prompt
 # Must run after Vi mode hooks, fpath updates, and compinit.
 # ------------------------------------------------------------------------------
 
+# Render Pure on a single line instead of a separate preprompt line.
+typeset -g prompt_newline=' '
+
 source "$plugins_static" || return 1
+
+# Pure prints a blank line before every prompt; turn that print into a no-op.
+if (( $+functions[prompt_pure_preprompt_render] )); then
+  functions[prompt_pure_preprompt_render]=${functions[prompt_pure_preprompt_render]/$'\n\t\tprint\n'/$'\n\t\t:\n'}
+fi
 
 # ------------------------------------------------------------------------------
 # Aliases
@@ -233,8 +244,7 @@ gclone() {
 }
 
 # ------------------------------------------------------------------------------
-# Shell Integrations (Zoxide & Starship)
+# Shell Integrations (Zoxide)
 # ------------------------------------------------------------------------------
 
 eval "$(zoxide init zsh)"
-eval "$(starship init zsh)"

@@ -1,0 +1,14 @@
+# Antidote plugin list for Zsh.
+# Lines beginning with `#` are ignored; `kind:defer` loads a plugin after the
+# first prompt so shell startup stays fast.
+
+# Completion and interactive plugins loaded before the first prompt
+zsh-users/zsh-completions
+Aloxaf/fzf-tab
+zsh-users/zsh-history-substring-search
+sindresorhus/pure
+
+# Heavy plugins loaded asynchronously after the first prompt
+jeffreytse/zsh-vi-mode kind:defer
+zsh-users/zsh-autosuggestions kind:defer
+zdharma-continuum/fast-syntax-highlighting kind:defer

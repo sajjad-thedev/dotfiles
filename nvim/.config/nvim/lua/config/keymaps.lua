@@ -2,13 +2,10 @@
 -- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
 -- Add any additional keymaps here
 
--- Add a keymap for escaping to normal mode using 'jk' in insert mode
-vim.keymap.set("i", "jk", "<Esc>", { noremap = true, silent = true })
-
 local map = vim.keymap.set
 
--- Exit insert mode with 'jk' and append semicolon at end of line with Ctrl+;
-map("i", "jk", "<Esc>", { desc = "Exit insert mode" })
+-- Insert mode: leave with 'jk' or append a semicolon with Ctrl+;
+map("i", "jk", "<Esc>", { silent = true, desc = "Exit insert mode" })
 map("i", "<C-;>", "<Esc>A;<Esc>", { desc = "Append semicolon at end of line and exit insert mode" })
 
 -- Search & file/window flow

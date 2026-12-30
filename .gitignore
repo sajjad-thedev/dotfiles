@@ -1,1 +1,30 @@
-/brag*
+# Local scratch and personal notes (not part of the dotfiles)
+/brag-*
+/linkedin-writer.md
+
+# Local secrets and machine-specific overrides
+.env
+.env.*
+!.env.example
+*.local
+/secrets/
+
+# OS / editor / temporary files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.#*
+*.tmp
+
+# Backup files created while editing configs
+*.bak
+*.orig
+*.rej
+
+# Tool and language caches
+__pycache__/
+*.py[cod]
+node_modules/
+.venv/

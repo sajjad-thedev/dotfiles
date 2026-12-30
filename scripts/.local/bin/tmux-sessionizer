@@ -1,26 +1,58 @@
 #!/usr/bin/env bash
+# =============================================================================
+# tmux-sessionizer
+# =============================================================================
+# Pick a project directory with fzf and attach to (or create) a tmux session
+# named after that directory.
+#
+# Usage:
+#   tmux-sessionizer                 # choose from the configured project roots
+#   tmux-sessionizer /path/to/repo   # open a specific directory directly
+#
+# Edit SESSIONIZER_ROOTS below to point at your own project folders.
+# =============================================================================
 
-if [[ $# -eq 1 ]]; then
-    selected=$1
-else
-    # Adjust these folders to match where you keep your projects
-    selected=$(find ~/Projects ~/Documents ~/Work ~/Personal ~/.config -mindepth 1 -maxdepth 2 -type d 2>/dev/null | fzf)
+# Directories searched when no path is passed on the command line.
+# Nonexistent directories are skipped silently.
+SESSIONIZER_ROOTS=(
+  "$HOME/Projects"
+  "$HOME/Documents"
+  "$HOME/Work"
+  "$HOME/Personal"
+  "$HOME/.config"
+)
+
+if (( $# > 1 )); then
+  printf 'usage: %s [project-directory]\n' "${0##*/}" >&2
+  exit 2
 fi
 
-[[ -z $selected ]] && exit 0
+if (( $# == 1 )); then
+  selected=$1
+else
+  # Find directories up to two levels deep and let fzf pick one.
+  selected=$(
+    find "${SESSIONIZER_ROOTS[@]}" -mindepth 1 -maxdepth 2 -type d 2>/dev/null |
+      fzf
+  ) || true
+fi
 
+# fzf cancellation or no matching folders.
+[[ -n $selected ]] || exit 0
+
+# tmux session names cannot contain dots; replace them with underscores.
 selected_name=$(basename "$selected" | tr . _)
 
-# If the session doesn't exist yet, create it detached
+# Create the session detached if it does not exist yet.
 if ! tmux has-session -t="$selected_name" 2>/dev/null; then
-    tmux new-session -ds "$selected_name" -c "$selected"
+  tmux new-session -ds "$selected_name" -c "$selected"
 fi
 
-# Attach if outside tmux, switch if already inside tmux
-if [[ -z $TMUX ]]; then
-    tmux attach-session -t "$selected_name"
-    # Reset scroll region and clear leftover artifacts on exit
-    printf '\e[r\e[?1049l\e[2J\e[H'
+# Attach from outside tmux, or switch to it from inside tmux.
+if [[ -z ${TMUX:-} ]]; then
+  tmux attach-session -t "$selected_name"
+  # Reset scroll region and clear leftover artifacts on exit.
+  printf '\e[r\e[?1049l\e[2J\e[H'
 else
-    tmux switch-client -t "$selected_name"
+  tmux switch-client -t "$selected_name"
 fi

@@ -24,17 +24,10 @@ require("hypr.input")
 require("hypr.bindings")
 require("hypr.looknfeel")
 require("hypr.autostart")
+require("hypr.workspaces")
 
 -- Toggle config flags dynamically.
 require("default.hypr.toggles")
 
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
-
--- App workspaces. Without "silent", opening these apps follows focus to them.
-o.window({ class = "^(google-chrome|Google-chrome)$" }, { workspace = "2" })
-o.window({ class = "^folio$" }, { workspace = "4" })
-o.window({ class = "^chrome-web\\.whatsapp\\.com__-Default$" }, { workspace = "5" })
-o.window({ class = "^(mpv|chrome-open\\.spotify\\.com__-Default|chrome-youtube\\.com__-Default)$" }, { workspace = "6" })
-o.window({ class = "^(org\\.gnome\\.Papers|md\\.obsidian\\.Obsidian|libreoffice-(base|calc|draw|impress|math|startcenter|writer))$" }, { workspace = "8" })
-o.window({ class = "^chrome-www\\.chess\\.com__-Default$" }, { workspace = "9" })
