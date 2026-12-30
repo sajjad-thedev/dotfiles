@@ -126,7 +126,7 @@ fi
 
 # File listing (eza)
 alias ls='eza --icons --git'
-alias ll='eza --long --icons --git'
+alias ll='ls -lah'
 alias la='eza --all --icons --git'
 alias lt='eza --tree --level=2 --icons --git'
 
@@ -151,8 +151,21 @@ alias gp='git push'
 # ------------------------------------------------------------------------------
 
 function tmux() {
-  command tmux "$@"
-  local exit_code=$?
+  local exit_code
+  if (( $# == 0 )) && [[ -z ${TMUX:-} ]]; then
+    # Plain `tmux` prompts for a session name, defaulting to the current folder.
+    local default_name="${PWD:t}"
+    default_name="${default_name//[.:]/_}"
+    local session_name
+    read -r "session_name?Session name [${default_name}]: " || session_name=
+    [[ -n $session_name ]] || session_name=$default_name
+    [[ -n $session_name ]] || session_name=default
+    session_name="${session_name//[.:]/_}"
+    command tmux new-session -A -s "$session_name" -c "$PWD"
+  else
+    command tmux "$@"
+  fi
+  exit_code=$?
   # Reset scroll region and clear leftover artifacts if exiting tmux cleanly
   printf '\e[r\e[?1049l\e[2J\e[H'
   return $exit_code

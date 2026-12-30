@@ -19,7 +19,6 @@ SESSIONIZER_ROOTS=(
   "$HOME/Documents"
   "$HOME/Work"
   "$HOME/Personal"
-  "$HOME/.config"
 )
 
 if (( $# > 1 )); then
@@ -30,9 +29,15 @@ fi
 if (( $# == 1 )); then
   selected=$1
 else
-  # Find directories up to two levels deep and let fzf pick one.
+  # Directories directly under each root plus every directory zoxide knows about.
   selected=$(
-    find "${SESSIONIZER_ROOTS[@]}" -mindepth 1 -maxdepth 2 -type d 2>/dev/null |
+    {
+      find "${SESSIONIZER_ROOTS[@]}" -mindepth 1 -maxdepth 1 -type d 2>/dev/null
+      if command -v zoxide >/dev/null 2>&1; then
+        zoxide query --list --score 2>/dev/null |
+          sed -E 's/^[[:space:]]*[^[:space:]]+[[:space:]]+//'
+      fi
+    } | awk '!seen[$0]++' |
       fzf
   ) || true
 fi
