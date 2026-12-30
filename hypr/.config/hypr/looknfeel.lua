@@ -1,5 +1,8 @@
 -- Change the default Omarchy look'n'feel.
 
+-- Quick, snappy workspace switch animation (disabled in Omarchy defaults).
+hl.animation({ leaf = "workspaces", enabled = true, speed = 1.8, bezier = "quick", style = "slidefade" })
+
 -- Opt another application in to Omarchy's standard transparency.
 -- Find its class with: hyprctl clients
 -- o.transparent_window("my-app")
